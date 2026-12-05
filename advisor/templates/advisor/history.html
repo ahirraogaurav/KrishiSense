@@ -1,6 +1,12 @@
 {% extends "advisor/base.html" %}{% block title %}History{% endblock %}
 {% block content %}
-<section class="wrap pad narrow"><h1>Your past predictions</h1>
+<section class="wrap pad narrow"><h1>Your history</h1>
+<div class="tabs">
+  <a href="{% url 'history' %}" {% if tab == 'crop' %}class="on"{% endif %}>Crop predictions ({{ items|length }})</a>
+  <a href="{% url 'history' %}?tab=disease" {% if tab == 'disease' %}class="on"{% endif %}>Leaf checks ({{ scans|length }})</a>
+</div>
+
+{% if tab == 'crop' %}
 <div class="histgrid">{% for p in items %}
   <div class="card hist">
     <a class="histmain" href="{% url 'result' p.pk %}">{% include "advisor/_icon.html" with c=p.c size="md" %}
@@ -9,7 +15,20 @@
     <form method="post" action="{% url 'delete_prediction' p.pk %}" onsubmit="return confirm('Delete this prediction?')">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form>
   </div>
 {% empty %}
-  <div class="card empty"><p>No predictions yet. Your results will appear here so you can compare seasons.</p><a class="btn" href="{% url 'predict' %}">Find my crop</a></div>
+  <div class="card empty"><p>No crop predictions yet. Your results will appear here so you can compare seasons.</p><a class="btn" href="{% url 'predict' %}">Find my crop</a></div>
 {% endfor %}</div>
+
+{% else %}
+<div class="histgrid">{% for s in scans %}
+  <div class="card hist">
+    <a class="histmain" href="{% url 'disease_result' s.pk %}"><span class="icon md"><img src="{{ s.original }}" alt="Leaf photo"></span>
+      <div><b>{{ s.d.condition }}</b> <span class="hi">{{ s.d.crop }}</span> <small>{{ s.pct }}%</small><br>
+      <small>{{ s.created|date:"d M Y, H:i" }} · {% if s.d.healthy %}Healthy{% else %}{{ s.d.kind|capfirst }} problem{% endif %}</small></div></a>
+    <form method="post" action="{% url 'delete_scan' s.pk %}" onsubmit="return confirm('Delete this leaf check?')">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form>
+  </div>
+{% empty %}
+  <div class="card empty"><p>No leaf checks yet. Upload a leaf photo and the result will be saved here.</p><a class="btn" href="{% url 'disease' %}">Open Crop doctor</a></div>
+{% endfor %}</div>
+{% endif %}
 </section>
 {% endblock %}

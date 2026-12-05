@@ -5,13 +5,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
 
 from . import ml
 from .crop_data import CROPS, crop_ctx
 from .forms import FIELDS, ChangePasswordForm, PredictForm, SignUpForm
-from .models import Prediction
+from .disease_info import describe
+from .models import DiseaseScan, Prediction
 
 def home(request):
     ctx = {"sample_crops": [crop_ctx(k) for k in ("rice", "mango", "banana", "maize", "grapes", "coffee")]}
@@ -60,10 +61,14 @@ def result(request, pk):
 
 @login_required
 def history(request):
+    tab = "disease" if request.GET.get("tab") == "disease" else "crop"
     items = list(request.user.predictions.all())
     for p in items:
         p.c = crop_ctx(p.crop); p.pct = round(p.confidence * 100)
-    return render(request, "advisor/history.html", {"items": items})
+    scans = list(request.user.scans.all())
+    for s in scans:
+        s.d = describe(s.label); s.pct = round(s.confidence * 100)
+    return render(request, "advisor/history.html", {"tab": tab, "items": items, "scans": scans})
 
 @login_required
 @require_POST
@@ -71,6 +76,13 @@ def delete_prediction(request, pk):
     get_object_or_404(Prediction, pk=pk, user=request.user).delete()
     messages.success(request, "Prediction deleted.")
     return redirect("history")
+
+@login_required
+@require_POST
+def delete_scan(request, pk):
+    get_object_or_404(DiseaseScan, pk=pk, user=request.user).delete()
+    messages.success(request, "Leaf check deleted.")
+    return redirect(reverse("history") + "?tab=disease")
 
 def crop_list(request):
     return render(request, "advisor/crops.html", {"crops": [crop_ctx(k) for k in sorted(CROPS)]})

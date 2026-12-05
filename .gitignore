@@ -34,3 +34,16 @@ local_settings.py
 *.swp
 .DS_Store
 Thumbs.db
+# Data dumps (contain user data)
+data.json
+*.dump
+backup.sql
+
+# Duplicate model file (the .keras file is enough, and each is ~94 MB)
+*.h5
+
+# Notebook leftovers
+.ipynb_checkpoints/
+
+
+advisor/ml/trained_model.keras

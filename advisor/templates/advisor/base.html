@@ -15,6 +15,7 @@
     {% if user.is_authenticated %}
       <a href="{% url 'predict' %}" {% if request.resolver_match.url_name == 'predict' or request.resolver_match.url_name == 'result' %}class="active"{% endif %}>Find my crop</a>
       <a href="{% url 'history' %}" {% if request.resolver_match.url_name == 'history' %}class="active"{% endif %}>History</a>
+      <a href="{% url 'disease' %}" {% if request.resolver_match.url_name == 'disease' %}class="active"{% endif %}>Crop doctor</a>
       <details class="menu"><summary>{{ user.username }}</summary><div>
         <a href="{% url 'password_change' %}">Change password</a>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>

@@ -1,0 +1,44 @@
+{% extends "advisor/base.html" %}{% load static %}{% block title %}Crop doctor{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'advisor/css/disease.css' %}">
+<section class="wrap pad">
+  <h1>Crop doctor</h1>
+  <p class="lead">Upload a clear, close-up photo of one leaf. The model names the problem and shows which part of the leaf it looked at.</p>
+  <form method="post" enctype="multipart/form-data" class="card" id="dform">{% csrf_token %}
+    <label class="drop" id="drop"><span class="big">🍃</span><span class="hint"><b>Tap to take or choose a photo</b><br><small>or drag a JPG or PNG here (up to 5 MB)</small></span>
+      <img id="preview" alt="Preview of your leaf photo"><input type="file" name="leaf" id="leaf" accept="image/*" required></label>
+    <button class="btn full" type="submit">Check my crop</button>
+    <p class="spin">Analysing your photo…</p>
+  </form>
+  {% if crops %}<details class="card" style="margin-top:14px"><summary>Which crops can it check? ({{ crops|length }})</summary><p>{{ crops|join:", " }}.</p>
+    <p class="help">Custom CNN trained on 70,295 PlantVillage leaf images, 97.05% accuracy on 17,572 validation images. It learned from single leaves on plain backgrounds, so field photos can be less accurate, and crops not listed here are not supported.</p></details>{% endif %}
+
+  {% if best %}
+  <div class="resulthead card" style="margin-top:22px">
+    <div><p class="muted">{{ best.crop }}</p>
+      <h1>{{ best.condition }}</h1>
+      <span class="badge {% if best.healthy %}healthy{% endif %}">{% if best.healthy %}Healthy{% else %}{{ best.kind|capfirst }} problem{% endif %}</span>
+      <p>{{ best.advice }}</p></div>
+    <div class="ring" style="--p:{{ best.pct }}"><b>{{ best.pct }}%</b><span>confidence</span></div>
+  </div>
+  {% if unsure %}<div class="warnbox"><b>Not sure about this one.</b> The model's confidence is low. Retake the photo in daylight, fill the frame with a single leaf, and compare with the other matches below.</div>{% endif %}
+  <div class="two">
+    <div class="card"><h2>What the model looked at</h2><div class="imgs">
+      <figure><img src="{{ original }}" alt="Your leaf"><figcaption>Your photo</figcaption></figure>
+      <figure><img src="{{ overlay }}" alt="Heat map of the areas that most influenced the result"><figcaption>Red and yellow areas influenced the result most</figcaption></figure></div></div>
+    <div class="card"><h2>Other possible matches</h2>
+      {% for c in top %}<div class="bar"><div class="barbody"><span><b>{{ c.condition }}</b> <small>{{ c.crop }}</small></span><div class="track"><i style="--w:{{ c.pct }}%"></i></div></div><em>{{ c.pct }}%</em></div>{% endfor %}
+    </div>
+  </div>
+  <div class="warnbox"><b>Advisory only.</b> Confirm with your nearest Krishi Vigyan Kendra (KVK) or agriculture officer before spraying any chemical.</div>
+  {% endif %}
+</section>
+<script>
+const d=document.getElementById('drop'),f=document.getElementById('leaf'),p=document.getElementById('preview');
+f.addEventListener('change',()=>{const x=f.files[0];if(x){p.src=URL.createObjectURL(x);d.classList.add('has')}});
+['dragenter','dragover'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.add('over')}));
+['dragleave','drop'].forEach(e=>d.addEventListener(e,ev=>{ev.preventDefault();d.classList.remove('over')}));
+d.addEventListener('drop',ev=>{if(ev.dataTransfer.files.length){f.files=ev.dataTransfer.files;f.dispatchEvent(new Event('change'))}});
+document.getElementById('dform').addEventListener('submit',e=>e.currentTarget.classList.add('busy'));
+</script>
+{% endblock %}

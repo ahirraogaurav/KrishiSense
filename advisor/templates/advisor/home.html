@@ -1,10 +1,20 @@
 {% extends "advisor/base.html" %}{% block title %}Home{% endblock %}
 {% block content %}
+<style>
+.promo{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(20px,4vw,48px);align-items:center;background:var(--leaf-d);color:#fff;border-radius:var(--r);padding:clamp(22px,4vw,44px);margin-top:28px}
+.promo h2{margin:0 0 8px;font-size:clamp(1.5rem,3vw,2.1rem)}.promo p{color:#dcebd5;margin:0 0 14px}
+.promo ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}.promo li::before{content:"✔";color:var(--gold);margin-right:10px}
+.promo .steps{display:grid;gap:12px}.promo .step{background:#ffffff1c;border:1px solid #ffffff33;border-radius:var(--r);padding:14px 16px;display:flex;gap:14px;align-items:center}
+.promo .step span{font-size:1.8rem}.promo .step b{display:block}.promo .step small{color:#dcebd5}
+.feat{font-size:2rem;display:block;margin-bottom:6px}
+@media(max-width:760px){.promo{grid-template-columns:1fr}}
+</style>
 {% if user.is_authenticated %}
 <section class="wrap pad">
   <h1>Namaste, {{ user.username }}</h1>
-  <p class="lead">Enter your soil and weather readings to see which crops suit your field this season.</p>
+  <p class="lead">Check which crop suits your field, or upload a leaf photo to find out what is wrong with your crop.</p>
   <a class="btn" href="{% url 'predict' %}">Find my crop</a>
+  <a class="btn ghostd" href="{% url 'disease' %}">Check a leaf for disease</a>
   <div class="stats">
     <div class="card stat"><b>{{ total }}</b><span>predictions made</span></div>
     <div class="card stat">{% if favourite %}{% include "advisor/_icon.html" with c=favourite size="sm" %}<b>{{ favourite.name }}</b><span>most recommended for you</span>{% else %}<b>0</b><span>No predictions yet</span>{% endif %}</div>
@@ -19,17 +29,39 @@
 {% else %}
 <section class="hero"><div class="wrap herogrid">
   <div>
-    <h1>Know what to sow before the rains arrive</h1>
-    <p class="lead">Enter your soil nutrients, temperature, humidity, pH and rainfall. Kheti Mitra suggests the three crops that fit best and tells you how to look after them.</p>
-    <a class="btn gold" href="{% url 'signup' %}">Create a free account</a>
+    <h1>Know what to sow, and what is wrong with your crop</h1>
+    <p class="lead">Enter your soil and weather readings to find the three best crops for your field. Upload a photo of a sick leaf to find out the disease and how to deal with it.</p>
+    <a class="btn gold" href="{% url 'signup' %}">Create a account</a>
     <a class="btn ghost" href="{% url 'login' %}">Log in</a>
   </div>
   <div class="tiles">{% for c in sample_crops %}<div class="tile t{{ forloop.counter }}">{% include "advisor/_icon.html" with c=c size="lg" %}<b>{{ c.name }}</b><span>{{ c.hindi }}</span></div>{% endfor %}</div>
 </div></section>
-<section class="wrap pad"><div class="grid3">
-  <div class="card"><h3>Tell us about your field</h3><p>Seven simple readings from your soil-test report and local weather. Sliders and examples make it quick on a phone.</p></div>
-  <div class="card"><h3>Get three crop matches</h3><p>See how confident the model is, plus season, water need, duration and a practical growing tip.</p></div>
-  <div class="card"><h3>Fix your soil</h3><p>Plain-language notes flag low nutrients, acidic or alkaline soil and drainage needs.</p></div>
-</div></section>
+
+<section class="wrap pad">
+  <div class="grid3">
+    <div class="card"><span class="feat">🌱</span><h3>Find the right crop</h3><p>Enter N, P, K, pH, temperature, humidity and rainfall. Get three crop matches with confidence, season, water need and growing tips.</p></div>
+    <div class="card"><span class="feat">🍃</span><h3>Crop doctor</h3><p>Take a photo of a leaf. The app names the disease, shows how sure it is and highlights the part of the leaf it looked at.</p></div>
+    <div class="card"><span class="feat">📋</span><h3>Keep your history</h3><p>Every crop prediction and leaf check is saved to your account, so you can compare seasons and track problems.</p></div>
+  </div>
+
+  <div class="promo">
+    <div>
+      <h2>Is your crop sick? Check the leaf</h2>
+      <p>Crop doctor looks at one leaf photo and tells you what is likely wrong.</p>
+      <ul>
+        <li>Recognises 38 healthy and diseased leaf types across 14 crops</li>
+        <li>97% accurate on 17,572 validation photos</li>
+        <li>Shows the disease, confidence and simple treatment advice</li>
+        <li>Heat map shows which part of the leaf led to the result</li>
+      </ul>
+      <a class="btn gold" href="{% url 'signup' %}">Sign up to check a leaf</a>
+    </div>
+    <div class="steps">
+      <div class="step"><span>📷</span><div><b>Take a photo</b><small>One leaf, in daylight, filling the frame</small></div></div>
+      <div class="step"><span>🔍</span><div><b>Get the result</b><small>Disease name and how sure the model is</small></div></div>
+      <div class="step"><span>💊</span><div><b>Know what to do</b><small>Advice, plus a reminder to confirm with your KVK</small></div></div>
+    </div>
+  </div>
+</section>
 {% endif %}
 {% endblock %}
